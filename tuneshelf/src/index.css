@@ -1,0 +1,249 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -------------------------------------------------------------------------------------
+   Theme variables.
+   Registering them with @property lets the browser animate colours, so when a new song
+   starts, the whole app glides into its theme instead of snapping. lib/colors.js writes
+   new values onto <html> (applyTheme); the `transition` below does the rest.
+   ------------------------------------------------------------------------------------- */
+@property --bg-from { syntax: '<color>'; inherits: true; initial-value: #17142a; }
+@property --bg-to { syntax: '<color>'; inherits: true; initial-value: #0b0a14; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #8b7cf6; }
+@property --accent-2 { syntax: '<color>'; inherits: true; initial-value: #5eead4; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #f7f7fa; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #a9a9bb; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #0f0f14; }
+@property --glow { syntax: '<percentage>'; inherits: true; initial-value: 30%; }
+
+:root,
+.theme-scope {
+  --bg-from: #17142a;
+  --bg-to: #0b0a14;
+  --accent: #8b7cf6;
+  --accent-2: #5eead4;
+  --text: #f7f7fa;
+  --muted: #a9a9bb;
+  --on-accent: #0f0f14;
+  --glow: 30%;
+  transition:
+    --bg-from 1s ease, --bg-to 1s ease, --accent 1s ease, --accent-2 1s ease,
+    --text 1s ease, --muted 1s ease, --on-accent 1s ease, --glow 1s ease;
+}
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: #0b0a14;
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  /* Slim scrollbars that follow the theme */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text) 25%, transparent) transparent;
+  }
+}
+
+@layer components {
+  /* The page background: a gradient between the two theme colours. */
+  .app-bg {
+    background: linear-gradient(160deg, var(--bg-from), var(--bg-to));
+    color: var(--text);
+  }
+  /* Frosted bars (player bar, nav, toasts) */
+  .bar {
+    background: color-mix(in srgb, var(--bg-to) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .surface {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .surface-hover:hover {
+    background: color-mix(in srgb, var(--text) 13%, transparent);
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .accent {
+    color: var(--accent);
+  }
+  .glow {
+    box-shadow: 0 18px 70px color-mix(in srgb, var(--accent) var(--glow), transparent);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.97];
+  }
+  .btn-ghost {
+    background: color-mix(in srgb, var(--text) 9%, transparent);
+  }
+  .btn-ghost:hover {
+    background: color-mix(in srgb, var(--text) 16%, transparent);
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-accent:hover {
+    filter: brightness(1.1);
+  }
+  .btn-danger {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  .icon-btn {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition active:scale-90;
+  }
+  .icon-btn:hover {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  .icon-btn[aria-pressed='true'] {
+    color: var(--accent);
+  }
+
+  .input {
+    @apply w-full rounded-xl px-4 py-3 text-base outline-none transition;
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+    color: var(--text);
+  }
+  .input::placeholder {
+    color: var(--muted);
+  }
+  .input:focus {
+    border-color: var(--accent);
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition;
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    border: 1px solid transparent;
+  }
+  .chip:hover {
+    background: color-mix(in srgb, var(--text) 14%, transparent);
+  }
+  .chip[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    border-color: var(--accent);
+  }
+
+  /* Range input used for the seek bar and volume. --pct is set inline per slider. */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 999px;
+    cursor: pointer;
+    background: linear-gradient(
+      to right,
+      var(--accent) var(--pct, 0%),
+      color-mix(in srgb, var(--text) 20%, transparent) var(--pct, 0%)
+    );
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+    transition: transform 0.15s;
+  }
+  .slider:hover::-webkit-slider-thumb,
+  .slider:focus-visible::-webkit-slider-thumb {
+    transform: scale(1.3);
+  }
+  .slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+  }
+  .slider:focus-visible {
+    outline-offset: 6px;
+  }
+
+  /* Decorative "equaliser". It is NOT audio-reactive: the YouTube player lives in a
+     cross-origin iframe, so the browser won't let us analyse its audio. */
+  .viz-bar {
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(to top, var(--accent), var(--accent-2));
+    transform-origin: bottom;
+    transform: scaleY(0.2);
+    animation: viz 1s ease-in-out infinite;
+  }
+
+  .yt-wrap {
+    background: #000;
+  }
+  .yt-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  input[type='color'] {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+  }
+}
+
+@keyframes viz {
+  0%,
+  100% {
+    transform: scaleY(0.2);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

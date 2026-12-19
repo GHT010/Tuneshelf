@@ -1,0 +1,4 @@
+# Netlify build settings (Vercel auto-detects Vite and needs no config file).
+[build]
+  command = "npm run build"
+  publish = "dist"
